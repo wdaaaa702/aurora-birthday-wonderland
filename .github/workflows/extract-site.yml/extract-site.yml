@@ -1,0 +1,29 @@
+name: Extract site files
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aurora-birthday-deploy.zip'
+      - '.github/workflows/extract-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract site files
+        run: |
+          if [ -f aurora-birthday-deploy.zip ]; then unzip -o aurora-birthday-deploy.zip -d .; rm aurora-birthday-deploy.zip; fi
+          if [ -d aurora-christmas-tree-netlify ]; then rm -rf assets mediapipe; cp -r aurora-christmas-tree-netlify/. .; rm -rf aurora-christmas-tree-netlify; fi
+      - name: Commit extracted files
+        run: |
+          git config user.name wdaaaa702
+          git config user.email 2323115839@qq.com
+          git add -A
+          git diff --cached --quiet || git commit -m "Extract site files from zip"
+          git push
